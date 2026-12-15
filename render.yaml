@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: droproom-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build -w server
+    startCommand: npm start -w server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.23.4"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: WEB_ORIGIN
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
