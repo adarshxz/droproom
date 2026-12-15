@@ -105,7 +105,7 @@ export function Entry({ code, close }: { code: string | null; close: () => void 
             name="password"
             type="password"
             maxLength={128}
-            placeholder={join ? 'Enter password' : 'Leave blank for code-only access'}
+            placeholder={join ? 'Enter password' : 'Recommended for private rooms'}
             autoComplete="new-password"
           />
         </label>

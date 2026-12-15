@@ -2,7 +2,7 @@
 
 [Open DropRoom](https://droprm.vercel.app) · The original droproom-nu.vercel.app link also works. Both hostnames must stay registered on the Turnstile widget.
 
-DropRoom is a temporary text, code and clipboard room for a lab computer, a phone or a group of classmates. Create a room, give someone its eight-character code, link or QR, and share without a personal account. The devices only need to reach the same public service.
+DropRoom is a temporary text, code and clipboard room for a lab computer, a phone or a group of classmates. Create a room, give someone its four-digit code, link or QR, and share without a personal account. The devices only need to reach the same public service.
 
 **Privacy on shared computers** — Messages and clipboard content pass through the server and are stored temporarily in Redis. There is no end-to-end encryption. Anyone with a valid invitation and any required password can join and read retained history. Never share credentials. Use **Leave & Clear Session** on each computer. Owners can instead permanently close the room for everyone. The app cannot delete downloads, OS clipboard copies, screenshots, password-manager entries or other people's copies.
 
@@ -148,7 +148,7 @@ Server broadcasts use the corresponding message event with a Message or the dele
 
 ## Security and operational model
 
-- Codes have 40 random bits from a 32-symbol alphabet. Session bearer tokens have 256 random bits. Redis holds SHA-256 token digests. The web client keeps the token, room UUID and participant identity in tab session storage. Messages, clipboard data and drafts remain in memory. Links carry only the invitation code in a URL fragment.
+- Codes range from 0000 to 9999. Redis reserves each active code atomically. Use a password when privacy matters because short codes are easy to guess. Eight unknown codes per IP within a minute temporarily block further attempts. Session bearer tokens have 256 random bits. Redis holds SHA-256 token digests. The web client keeps the token, room UUID and participant identity in tab session storage. Messages, clipboard data and drafts remain in memory. Links carry only the invitation code in a URL fragment.
 - Passwords use salted scrypt with N=32768, r=8, p=3 and a timing-safe comparison. Password hashing concurrency is bounded. See the [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 - Zod validates data. The API enforces author and owner permissions and checks session validity on events. HTTP and Socket.IO input is capped at 320,000 bytes. Messages use escaped text nodes and only HTTP(S) links become clickable. A nonce-based CSP, no-referrer, no-store, Helmet and restricted origins limit exposure.
 - Admission is limited to 15 creations and 45 joins per IP per minute. Password attempts are additionally limited per code. Room APIs allow 600 requests per IP per minute. Socket limits cover 150 connections per room per minute and 90 actions per token per 30 seconds. Shared campus NAT can make IP limits noticeable.

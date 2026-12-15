@@ -20,7 +20,25 @@ export type State = Omit<Room, 'people'> & {
 }
 export const key = (id: string) => config.prefix + 'room:' + id
 const invite = (code: string) => config.prefix + 'invite:' + code
-export const resolveCode = (code: string) => db.get(invite(code))
+// Count missing codes separately so a lab sharing one IP can still join a class.
+export async function resolveCode(code: string, ip: string) {
+  const id = await db.eval(
+    `
+    local misses = tonumber(redis.call('GET', KEYS[2]) or '0')
+    if misses >= 8 then return -1 end
+    local room = redis.call('GET', KEYS[1])
+    if not room and redis.call('INCR', KEYS[2]) == 1 then
+      redis.call('EXPIRE', KEYS[2], 60)
+    end
+    return room
+  `,
+    2,
+    invite(code),
+    config.prefix + 'rate:miss:' + digest(ip),
+  )
+  if (id === -1) reject(429, 'Too many incorrect codes. Try again in one minute.')
+  return typeof id === 'string' ? id : null
+}
 export function visible(s: State): Room {
   const { id, code, created, expires, owner, locked, accepting, protected: protectedRoom } = s
   return {
@@ -72,6 +90,7 @@ if #ARGV>6 then redis.call('HDEL',KEYS[1],unpack(ARGV,7)) end
 redis.call('PEXPIREAT',KEYS[1],ARGV[3])
 redis.call('PEXPIREAT',KEYS[3],ARGV[3])
 return 1`
+export class CodeTaken extends Error {}
 export async function save(
   s: State,
   patch: { old?: string; put?: [string, Message | Revision[]]; remove?: string[]; close?: boolean } = {},
@@ -90,6 +109,7 @@ export async function save(
     JSON.stringify(patch.put?.[1] ?? null),
     ...(patch.remove || []),
   )
+  if (result === -1) throw new CodeTaken()
   if (result !== 1) reject(409, 'Room changed. Please retry.')
   s.version++
 }

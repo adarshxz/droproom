@@ -146,3 +146,22 @@ it('rate limits bursts in Redis', async () => {
   await limit('unit', 'sample', 1)
   await expect(limit('unit', 'sample', 1)).rejects.toMatchObject({ status: 429 })
 })
+
+it('retries an occupied code, preserves leading zeroes and rejects repeated misses', async () => {
+  const security = await import('../server/src/services/security')
+  const { resolveCode } = await import('../server/src/services/store')
+  const first = await create()
+  let free = '0000'
+  while (await resolveCode(free, 'probe-' + free)) free = String(Number(free) + 1).padStart(4, '0')
+  const gen = vi.spyOn(security, 'code').mockReturnValueOnce(first.code).mockReturnValueOnce(free)
+  try {
+    const second = await create()
+    expect(second.code).toBe(free)
+    expect((await join(free)).body.id).toBe(second.id)
+    expect((await join(first.code)).body.id).toBe(first.id)
+    for (let i = 0; i < 8; i++) expect(await resolveCode('missing', 'test-ip')).toBeNull()
+    await expect(resolveCode(free, 'test-ip')).rejects.toMatchObject({ status: 429 })
+  } finally {
+    gen.mockRestore()
+  }
+})

@@ -14,7 +14,8 @@ export const languages = {
 }
 export type Language = keyof typeof languages
 export const durations = [15, 30, 60, 180, 360, 1440] as const
-export const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+// Accept legacy invites until their rooms expire.
+export const roomCodePattern = /^(?:[0-9]{4}|[A-HJ-NP-Z2-9]{8})$/
 export interface Person {
   id: string
   name: string

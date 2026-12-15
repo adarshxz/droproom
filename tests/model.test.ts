@@ -6,9 +6,11 @@ import { code } from '../server/src/services/security'
 describe('input boundaries', () => {
   it('accepts generated codes and rejects malformed invites and unexpected attributes', () => {
     const codes = new Set(Array.from({ length: 100 }, code))
-    expect(codes.size).toBe(100)
+    for (const value of codes) expect(value).toMatch(/^\d{4}$/)
+    expect(join.parse({ code: '0007' }).code).toBe('0007')
+    expect(join.parse({ code: 'abcdefgh' }).code).toBe('ABCDEFGH')
     for (const value of codes) expect(join.parse({ code: value.toLowerCase() }).code).toBe(value)
-    for (const value of ['', 'abc', 'IIIIIIII', '<script>', 'ABCDEFGHZ'])
+    for (const value of ['', 'abc', '123', '12345', '12B4', 'IIIIIIII', '<script>', 'ABCDEFGHZ'])
       expect(join.safeParse({ code: value }).success).toBe(false)
     expect(create.safeParse({ owner: 'me' }).success).toBe(false)
     expect(create.safeParse({ minutes: 1441 }).success).toBe(false)

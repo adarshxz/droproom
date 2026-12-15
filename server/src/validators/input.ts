@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { durations, languages, alphabet, type Language } from '../../../shared/model'
+import { durations, languages, roomCodePattern, type Language } from '../../../shared/model'
 import { config } from '../config'
 export const uuid = z.string().uuid()
 export const credentials = z.strictObject({ id: uuid, token: z.string().regex(/^[\da-f]{64}$/) })
@@ -16,10 +16,7 @@ export const entry = z.strictObject({
 })
 export const create = entry.extend({ minutes: minutes.optional() })
 export const join = entry.extend({
-  code: z
-    .string()
-    .toUpperCase()
-    .regex(new RegExp('^[' + alphabet + ']{8}$')),
+  code: z.string().toUpperCase().regex(roomCodePattern),
 })
 export const settings = z
   .strictObject({

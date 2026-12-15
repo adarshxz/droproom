@@ -1,9 +1,8 @@
 import { randomBytes, randomInt, createHash, scrypt, timingSafeEqual } from 'node:crypto'
-import { alphabet } from '../../../shared/model'
 import { config, origins } from '../config'
 import { reject } from './errors'
 export const digest = (s: string) => createHash('sha256').update(s).digest('hex')
-export const code = () => Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join('')
+export const code = () => String(randomInt(10000)).padStart(4, '0')
 export const token = () => randomBytes(32).toString('hex')
 export function nickname() {
   const pick = (a: string[]) => a[randomInt(a.length)]

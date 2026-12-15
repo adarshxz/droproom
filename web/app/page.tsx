@@ -5,7 +5,7 @@ import { Brand, Theme, Modal } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Entry } from '@/components/entry'
 import { Art } from '@/components/art'
-import { alphabet } from '../../shared/model'
+import { roomCodePattern } from '../../shared/model'
 import { key as sessionKey } from '@/lib/client'
 
 function normalize(input: string) {
@@ -19,8 +19,8 @@ export default function Home() {
   const [resume, setResume] = useState(false)
   function join(raw: string) {
     const normalized = normalize(raw)
-    if (normalized.length !== 8 || [...normalized].some((c) => !alphabet.includes(c))) {
-      setError('Enter a valid 8-character room code.')
+    if (!roomCodePattern.test(normalized)) {
+      setError('Enter a valid 4-digit room code.')
       return
     }
     setCode(normalized)
@@ -79,7 +79,7 @@ export default function Home() {
           <section className="choice join">
             <Art join />
             <h2>Join a room</h2>
-            <p>Enter a room code to connect instantly.</p>
+            <p>Enter your 4-digit code to connect.</p>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -90,7 +90,8 @@ export default function Home() {
                 <Hash />
                 <input
                   aria-label="Room code"
-                  placeholder="Room code"
+                  placeholder="4-digit code"
+                  inputMode="numeric"
                   autoComplete="off"
                   spellCheck={false}
                   value={code}

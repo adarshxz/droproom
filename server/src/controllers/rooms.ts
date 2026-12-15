@@ -14,7 +14,7 @@ export const controller = (hub: Hub) => ({
     const input = schema.join.parse(req.body)
     await captcha(input.captcha)
     if (input.password) await limit('password', input.code, 40)
-    res.json(await joinRoom(input))
+    res.json(await joinRoom(input, req.ip || 'unknown'))
   },
   async session(req: Request, res: Response) {
     const { id, token } = schema.credentials.parse({
