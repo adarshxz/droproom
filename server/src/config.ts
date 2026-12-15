@@ -35,3 +35,8 @@ export const origins =
   !prod && config.origin === 'http://localhost:3200'
     ? [config.origin, 'http://127.0.0.1:3200']
     : [config.origin]
+
+// Keep existing invitations usable alongside the short production address.
+if (prod && config.origin === 'https://droproom-nu.vercel.app') {
+  origins.push('https://droprm.vercel.app')
+}

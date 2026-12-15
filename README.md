@@ -1,5 +1,7 @@
 # DropRoom
 
+[Open DropRoom](https://droprm.vercel.app) · The original droproom-nu.vercel.app link also works. Both hostnames must stay registered on the Turnstile widget.
+
 DropRoom is a temporary text, code and clipboard room for a lab computer, a phone or a group of classmates. Create a room, give someone its eight-character code, link or QR, and share without a personal account. The devices only need to reach the same public service.
 
 **Privacy on shared computers** — Messages and clipboard content pass through the server and are stored temporarily in Redis. There is no end-to-end encryption. Anyone with a valid invitation and any required password can join and read retained history. Never share credentials. Use **Leave & Clear Session** on each computer. Owners can instead permanently close the room for everyone. The app cannot delete downloads, OS clipboard copies, screenshots, password-manager entries or other people's copies.

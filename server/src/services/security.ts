@@ -1,6 +1,6 @@
 import { randomBytes, randomInt, createHash, scrypt, timingSafeEqual } from 'node:crypto'
 import { alphabet } from '../../../shared/model'
-import { config } from '../config'
+import { config, origins } from '../config'
 import { reject } from './errors'
 export const digest = (s: string) => createHash('sha256').update(s).digest('hex')
 export const code = () => Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)]).join('')
@@ -46,6 +46,6 @@ export async function captcha(response = '') {
     signal: AbortSignal.timeout(8000),
   })
   const data = (await result.json()) as { success: boolean; hostname: string }
-  if (!data.success || data.hostname !== new URL(config.origin).hostname)
+  if (!data.success || !origins.some((origin) => data.hostname === new URL(origin).hostname))
     reject(403, 'Security check failed. Please try again.')
 }
