@@ -1,6 +1,16 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { ArrowRight, Plus, ShieldCheck, CircleHelp, Timer, Users, LockKeyhole, Hash } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Plus,
+  ShieldCheck,
+  CircleHelp,
+  Timer,
+  Users,
+  LockKeyhole,
+  Hash,
+} from 'lucide-react'
 import { Brand, Theme, Modal } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import { Entry } from '@/components/entry'
@@ -132,6 +142,20 @@ export default function Home() {
       <footer>
         <div className="containerRow">
           <span>© {new Date().getFullYear()} DropRoom</span>
+          <div className="creator">
+            <span>
+              Created by <strong>Adarsh Singh</strong>
+            </span>
+            <a
+              className="link"
+              href="https://github.com/adarshxz"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Adarsh Singh on GitHub (opens in a new tab)"
+            >
+              GitHub <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
           <button onClick={() => setPanel('Privacy & storage')}>
             <ShieldCheck />
             Privacy &amp; storage

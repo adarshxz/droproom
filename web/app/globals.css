@@ -366,7 +366,31 @@ footer {
   border-top: 1px solid var(--line);
 }
 footer .containerRow {
-  height: 68px;
+  height: auto;
+  min-height: 68px;
+  padding: 14px 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.creator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.creator strong {
+  color: var(--txt);
+  font-weight: 550;
+}
+.creator a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  gap: 2px;
+  font-weight: 500;
+}
+.creator a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 dialog {
   position: fixed;
@@ -458,6 +482,11 @@ dialog.wide {
   }
 }
 @media (max-width: 700px) {
+  .creator {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
   .containerRow {
     height: 64px;
     width: 91%;
